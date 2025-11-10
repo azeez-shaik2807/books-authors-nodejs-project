@@ -3,7 +3,7 @@ const mysql = require('mysql2');
 const bodyParser = require('body-parser');
 const routes = require('./routes');
 const cors = require('cors');
-const db = require('./configs/db'); // Import the db connection
+const db = require('./configs/db');
 
 const app = express();
 
@@ -18,7 +18,19 @@ db.connect((err) => {
    console.log('Connected to MySQL Database');
 });
 
-// Add your routes here
+app.get('/', (req, res) => {
+   res.send('Backend is running ✅');
+});
+
+app.get('/db-health', (req, res) => {
+   db.ping((err) => {
+      if (err) {
+         return res.status(500).send('DB Not Connected: ' + err.message);
+      }
+      res.send('DB Connected ✅');
+   });
+});
+
 app.use('/api', routes);
 
 module.exports = app;
